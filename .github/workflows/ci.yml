@@ -108,7 +108,7 @@ jobs:
         run: bun run e2e
       - name: Guardar resultados do E2E
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results
           path: scoutvela-frontend/test-results
