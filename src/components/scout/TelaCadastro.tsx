@@ -1,4 +1,4 @@
-import { Fragment, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { CampoArquivo } from "./CampoArquivo";
 import { Dialogo } from "./Dialogo";
@@ -28,20 +28,9 @@ import { mensagemEmail } from "@/lib/validacao";
 import { resumoDaBusca } from "@/lib/api/world-sailing";
 import "@/styles/world-sailing.css";
 import { mensagemWsId, normalizarWsId } from "@/lib/world-sailing";
+import { baixarArquivo } from "@/lib/baixar";
+import { FORMATOS_IMPORTACAO, modeloCsv } from "./importacao-formatos";
 import "@/styles/cadastro.css";
-
-const FORMATOS: Record<TipoImportacao, { nome: string; colunas: string; nota: string }> = {
-  velaid: {
-    nome: "VelaID",
-    colunas: "codigo;nome;genero;data_nascimento;clube;cidade;uf;ws_id;email",
-    nota: "Cadastro único de atletas da CBVela.",
-  },
-  ranking_cbvela: {
-    nome: "Ranking CBVela",
-    colunas: "velaid;nivel;evento;data;posicao;tamanho_frota;pontos",
-    nota: "Nível: brasileiro, estadual ou regional.",
-  },
-};
 
 const MENSAGEM_CONTA: Record<AtletaCadastrado["conta"], string> = {
   convite_enviado: "Conta criada e convite enviado ao e-mail informado.",
@@ -647,7 +636,7 @@ function ImportarCsv() {
   const [chave, setChave] = useState(0);
   const importar = useImportarCsv();
   const [lendo, setLendo] = useState(false);
-  const formato = FORMATOS[tipo];
+  const formato = FORMATOS_IMPORTACAO[tipo];
 
   const escolher = (f: File | null) => {
     setResultado(null);
@@ -699,7 +688,7 @@ function ImportarCsv() {
       </div>
       <form className="stack" style={{ gap: 12 }} onSubmit={(e) => void enviar(e)}>
         <div className="segmentado" role="radiogroup" aria-label="Tipo de importação">
-          {(Object.keys(FORMATOS) as TipoImportacao[]).map((t) => (
+          {(Object.keys(FORMATOS_IMPORTACAO) as TipoImportacao[]).map((t) => (
             <label key={t}>
               <input
                 type="radio"
@@ -711,22 +700,35 @@ function ImportarCsv() {
                   setErro("");
                 }}
               />
-              {FORMATOS[t].nome}
+              {FORMATOS_IMPORTACAO[t].nome}
             </label>
           ))}
         </div>
         <Aviso icone="info" tom="info">
-          <b>Colunas esperadas ({formato.nome}):</b>
-          <code className="cad-formato">
-            {formato.colunas.split(";").map((c, i) => (
-              <Fragment key={c}>
-                {i > 0 && ";"}
-                {i > 0 && <wbr />}
-                {c}
-              </Fragment>
+          <b>Colunas do arquivo ({formato.nome})</b>
+          <ul className="cad-colunas">
+            {formato.colunas.map((c) => (
+              <li key={c.chave}>
+                <span className="cad-col-rotulo">{c.rotulo}</span>
+                <span className="cad-col-exemplo">ex.: {c.exemplo}</span>
+                {!c.obrigatoria && <span className="cad-col-opcional">opcional</span>}
+              </li>
             ))}
-          </code>
-          <span>{formato.nota} Separador ; ou , detectado no cabeçalho.</span>
+          </ul>
+          <span className="cad-modelo">
+            {formato.nota} O modelo traz o cabeçalho exato. Separador ; ou , e datas em DD/MM/AAAA
+            ou AAAA-MM-DD.
+            <button
+              type="button"
+              className="btn ghost sm"
+              onClick={() =>
+                baixarArquivo(formato.arquivoModelo, modeloCsv(tipo), "text/csv;charset=utf-8")
+              }
+            >
+              <i className="ph ph-download-simple" aria-hidden="true" />
+              Baixar modelo CSV
+            </button>
+          </span>
         </Aviso>
         <Aviso icone="warning" tom="alerta">
           Arquivos com colunas de CPF, RG, documento, endereço ou renda são recusados por inteiro.

@@ -16,10 +16,46 @@
   margin: 0;
   font-size: 0.85rem;
 }
-.cad-formato {
-  font-family: var(--f-mono);
-  font-size: 0.82rem;
+.cad-colunas {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 8px;
+}
+.cad-colunas li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
   overflow-wrap: anywhere;
+}
+.cad-col-rotulo {
+  font-weight: 600;
+  color: var(--ink);
+}
+.cad-col-exemplo {
+  font-size: 0.78rem;
+  color: var(--ink-2);
+}
+.cad-col-opcional {
+  font-size: 0.7rem;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.cad-modelo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
 }
 .cad-resumo {
   display: flex;
