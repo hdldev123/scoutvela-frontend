@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { api, paraErroApi } from "./cliente";
 import { invalidarNotificacoes } from "./notificacoes";
 import type { paths } from "./schema";
+import { baixarArquivo } from "@/lib/baixar";
 
 /** Termo vigente, aceite, exportação de dados e pedidos do titular (LGPD). */
 
@@ -83,15 +84,7 @@ export async function buscarMeusDados() {
 
 /** Baixa o objeto como arquivo JSON no navegador. */
 export function baixarJson(nome: string, dados: unknown) {
-  const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nome;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  baixarArquivo(nome, JSON.stringify(dados, null, 2), "application/json");
 }
 
 export function usePedidosTitular() {
