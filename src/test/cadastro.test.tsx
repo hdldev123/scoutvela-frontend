@@ -444,9 +444,9 @@ describe("TelaCadastro", () => {
       ),
     );
     montar();
-    expect(screen.getByText(/codigo;nome;genero;data_nascimento/)).toBeTruthy();
+    expect(screen.getByText("Colunas do arquivo (VelaID)")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Ranking CBVela"));
-    expect(screen.getByText(/velaid;nivel;evento;data;posicao/)).toBeTruthy();
+    expect(screen.getByText("Colunas do arquivo (Ranking CBVela)")).toBeTruthy();
     expect(screen.getByText(/CPF, RG, documento, endereço ou renda/)).toBeTruthy();
 
     const arquivo = new File(["velaid;nivel\nSC-T01;brasileiro"], "ranking.csv", {
@@ -504,6 +504,36 @@ describe("TelaCadastro", () => {
     expect((within(grupo).getByLabelText("VelaID") as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText("CSV, até 512 KB")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Escolher CSV/ })).toBeTruthy();
+  });
+
+  it("o card de importação mostra rótulos legíveis, sem nomes técnicos de coluna", () => {
+    montar();
+    expect(screen.getAllByText("Código VelaID").length).toBeGreaterThan(0);
+    expect(screen.getByText("Data de nascimento")).toBeTruthy();
+    expect(screen.getAllByText("opcional").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/data_nascimento/)).toBeNull();
+    fireEvent.click(screen.getByLabelText("Ranking CBVela"));
+    expect(screen.getByText("Tamanho da frota")).toBeTruthy();
+    expect(screen.queryByText(/tamanho_frota/)).toBeNull();
+  });
+
+  it("Baixar modelo CSV gera um Blob e não chama a API", () => {
+    const criar = vi.fn(() => "blob:modelo");
+    const revogar = vi.fn();
+    const original = { c: URL.createObjectURL, r: URL.revokeObjectURL };
+    URL.createObjectURL = criar;
+    URL.revokeObjectURL = revogar;
+    try {
+      montar();
+      fireEvent.click(screen.getByRole("button", { name: /Baixar modelo CSV/ }));
+      expect(criar).toHaveBeenCalledTimes(1);
+      expect((criar.mock.calls[0] as unknown[])[0]).toBeInstanceOf(Blob);
+      expect(revogar).toHaveBeenCalledWith("blob:modelo");
+      expect(POST).not.toHaveBeenCalled();
+    } finally {
+      URL.createObjectURL = original.c;
+      URL.revokeObjectURL = original.r;
+    }
   });
 
   it("recusa no cliente arquivo acima de 512 KB, sem chamar a API", async () => {
